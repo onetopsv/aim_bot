@@ -338,7 +338,7 @@ local function findBestTarget()
     return bestTarget
 end
 
--- ============ MAIN LOOP (FIX LỖI DI CHUYỂN) ============
+-- ============ MAIN LOOP ============
 
 local lastTarget = nil
 
@@ -365,7 +365,6 @@ RunService.RenderStepped:Connect(function()
     statusLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
     
     pcall(function()
-        -- FIX: Xóa lastTarget nếu địch đã chết
         if lastTarget and not isTargetValid(lastTarget) then
             lastTarget = nil
         end
@@ -389,7 +388,7 @@ RunService.RenderStepped:Connect(function()
             targetInfo.Text = "🎯 KHÔNG MỤC TIÊU"
             targetInfo.TextColor3 = Color3.fromRGB(200, 200, 200)
             distanceInfo.Text = "📏 KHOẢNG CÁCH: --"
-            lastTarget = nil -- FIX: Xóa khi không có mục tiêu
+            lastTarget = nil
         end
     end)
 end)

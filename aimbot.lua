@@ -1,4 +1,4 @@
--- AIMBOT GHIM SIÊU CHẶT - TEAM CHECK CHUẨN RIVALS - FIX DI CHUYỂN
+-- AIMBOT GHIM SIÊU CHẶT + AUTO BẮN KHI THẤY ĐỊCH
 -- Dành cho map copy Rivals
 -- KÉO GUI BẰNG CHUỘT TRÁI HOẶC CHUỘT PHẢI
 
@@ -16,6 +16,7 @@ local fovRadius = 200
 local showFov = true
 local maxDistance = 500
 local isDead = false
+local autoShoot = true -- Tự động bắn khi thấy địch
 
 -- GUI SETUP
 local gui = Instance.new("ScreenGui")
@@ -24,8 +25,8 @@ gui.ResetOnSpawn = false
 gui.Parent = game:GetService("CoreGui")
 
 local main = Instance.new("Frame")
-main.Size = UDim2.new(0, 220, 0, 210)
-main.Position = UDim2.new(0.5, -110, 0.2, -105)
+main.Size = UDim2.new(0, 220, 0, 230)
+main.Position = UDim2.new(0.5, -110, 0.2, -115)
 main.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
 main.BorderSizePixel = 0
 main.Active = true
@@ -38,7 +39,7 @@ local dragging = false
 local dragStart, startPos
 
 main.InputBegan:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.MouseButton2 then
+    if input.UserInputType == Enum.UserInputType.MouseButton2 then
         dragging = true
         dragStart = input.Position
         startPos = main.Position
@@ -46,7 +47,7 @@ main.InputBegan:Connect(function(input)
 end)
 
 main.InputEnded:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.MouseButton2 then
+    if input.UserInputType == Enum.UserInputType.MouseButton2 then
         dragging = false
     end
 end)
@@ -74,7 +75,7 @@ title.Parent = main
 -- Status
 local statusLabel = Instance.new("TextLabel")
 statusLabel.Size = UDim2.new(0.9, 0, 0, 16)
-statusLabel.Position = UDim2.new(0.05, 0, 0.15, 0)
+statusLabel.Position = UDim2.new(0.05, 0, 0.14, 0)
 statusLabel.BackgroundTransparency = 1
 statusLabel.Text = "🔴 TẮT (H)"
 statusLabel.TextColor3 = Color3.fromRGB(255, 80, 80)
@@ -86,7 +87,7 @@ statusLabel.Parent = main
 -- Target Info
 local targetInfo = Instance.new("TextLabel")
 targetInfo.Size = UDim2.new(0.9, 0, 0, 14)
-targetInfo.Position = UDim2.new(0.05, 0, 0.23, 0)
+targetInfo.Position = UDim2.new(0.05, 0, 0.21, 0)
 targetInfo.BackgroundTransparency = 1
 targetInfo.Text = "🎯 KHÔNG MỤC TIÊU"
 targetInfo.TextColor3 = Color3.fromRGB(200, 200, 200)
@@ -98,7 +99,7 @@ targetInfo.Parent = main
 -- Distance Info
 local distanceInfo = Instance.new("TextLabel")
 distanceInfo.Size = UDim2.new(0.9, 0, 0, 14)
-distanceInfo.Position = UDim2.new(0.05, 0, 0.30, 0)
+distanceInfo.Position = UDim2.new(0.05, 0, 0.28, 0)
 distanceInfo.BackgroundTransparency = 1
 distanceInfo.Text = "📏 KHOẢNG CÁCH: --"
 distanceInfo.TextColor3 = Color3.fromRGB(200, 200, 200)
@@ -109,8 +110,8 @@ distanceInfo.Parent = main
 
 -- Toggle Button
 local toggleBtn = Instance.new("TextButton")
-toggleBtn.Size = UDim2.new(0.9, 0, 0, 28)
-toggleBtn.Position = UDim2.new(0.05, 0, 0.39, 0)
+toggleBtn.Size = UDim2.new(0.9, 0, 0, 26)
+toggleBtn.Position = UDim2.new(0.05, 0, 0.36, 0)
 toggleBtn.Text = "🎯 BẬT AIMBOT (H)"
 toggleBtn.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
 toggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -120,10 +121,23 @@ toggleBtn.BorderSizePixel = 0
 toggleBtn.Parent = main
 Instance.new("UICorner", toggleBtn).CornerRadius = UDim.new(0, 5)
 
+-- Auto Shoot Button
+local autoShootBtn = Instance.new("TextButton")
+autoShootBtn.Size = UDim2.new(0.9, 0, 0, 22)
+autoShootBtn.Position = UDim2.new(0.05, 0, 0.49, 0)
+autoShootBtn.Text = "🔫 AUTO BẮN: ON"
+autoShootBtn.BackgroundColor3 = Color3.fromRGB(0, 180, 0)
+autoShootBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+autoShootBtn.Font = Enum.Font.GothamBold
+autoShootBtn.TextSize = 10
+autoShootBtn.BorderSizePixel = 0
+autoShootBtn.Parent = main
+Instance.new("UICorner", autoShootBtn).CornerRadius = UDim.new(0, 5)
+
 -- FOV Settings
 local fovLabel = Instance.new("TextLabel")
 fovLabel.Size = UDim2.new(0.5, 0, 0, 14)
-fovLabel.Position = UDim2.new(0.05, 0, 0.54, 0)
+fovLabel.Position = UDim2.new(0.05, 0, 0.62, 0)
 fovLabel.BackgroundTransparency = 1
 fovLabel.Text = "🔴 FOV: " .. fovRadius
 fovLabel.TextColor3 = Color3.fromRGB(255, 130, 130)
@@ -134,7 +148,7 @@ fovLabel.Parent = main
 
 local fovInput = Instance.new("TextBox")
 fovInput.Size = UDim2.new(0.35, 0, 0, 20)
-fovInput.Position = UDim2.new(0.55, 0, 0.53, 0)
+fovInput.Position = UDim2.new(0.55, 0, 0.61, 0)
 fovInput.Text = tostring(fovRadius)
 fovInput.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
 fovInput.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -147,7 +161,7 @@ Instance.new("UICorner", fovInput).CornerRadius = UDim.new(0, 4)
 -- Max Distance
 local distLabel = Instance.new("TextLabel")
 distLabel.Size = UDim2.new(0.5, 0, 0, 14)
-distLabel.Position = UDim2.new(0.05, 0, 0.65, 0)
+distLabel.Position = UDim2.new(0.05, 0, 0.73, 0)
 distLabel.BackgroundTransparency = 1
 distLabel.Text = "📏 MAX DIST: " .. maxDistance
 distLabel.TextColor3 = Color3.fromRGB(130, 200, 255)
@@ -158,7 +172,7 @@ distLabel.Parent = main
 
 local distInput = Instance.new("TextBox")
 distInput.Size = UDim2.new(0.35, 0, 0, 20)
-distInput.Position = UDim2.new(0.55, 0, 0.64, 0)
+distInput.Position = UDim2.new(0.55, 0, 0.72, 0)
 distInput.Text = tostring(maxDistance)
 distInput.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
 distInput.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -171,7 +185,7 @@ Instance.new("UICorner", distInput).CornerRadius = UDim.new(0, 4)
 -- Team Check Button
 local teamBtn = Instance.new("TextButton")
 teamBtn.Size = UDim2.new(0.42, 0, 0, 20)
-teamBtn.Position = UDim2.new(0.05, 0, 0.77, 0)
+teamBtn.Position = UDim2.new(0.05, 0, 0.84, 0)
 teamBtn.Text = "👥 TEAM: ON"
 teamBtn.BackgroundColor3 = Color3.fromRGB(0, 180, 0)
 teamBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -184,7 +198,7 @@ Instance.new("UICorner", teamBtn).CornerRadius = UDim.new(0, 4)
 -- Wall Check Button
 local wallBtn = Instance.new("TextButton")
 wallBtn.Size = UDim2.new(0.42, 0, 0, 20)
-wallBtn.Position = UDim2.new(0.53, 0, 0.77, 0)
+wallBtn.Position = UDim2.new(0.53, 0, 0.84, 0)
 wallBtn.Text = "🧱 WALL: ON"
 wallBtn.BackgroundColor3 = Color3.fromRGB(0, 180, 0)
 wallBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -197,7 +211,7 @@ Instance.new("UICorner", wallBtn).CornerRadius = UDim.new(0, 4)
 -- FOV Visibility
 local fovVisBtn = Instance.new("TextButton")
 fovVisBtn.Size = UDim2.new(0.9, 0, 0, 18)
-fovVisBtn.Position = UDim2.new(0.05, 0, 0.88, 0)
+fovVisBtn.Position = UDim2.new(0.05, 0, 0.94, 0)
 fovVisBtn.Text = "👁 FOV: HIỆN"
 fovVisBtn.BackgroundColor3 = Color3.fromRGB(0, 150, 200)
 fovVisBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -210,7 +224,7 @@ Instance.new("UICorner", fovVisBtn).CornerRadius = UDim.new(0, 4)
 -- Destroy Button
 local destroyBtn = Instance.new("TextButton")
 destroyBtn.Size = UDim2.new(0.9, 0, 0, 20)
-destroyBtn.Position = UDim2.new(0.05, 0, 0.96, 0)
+destroyBtn.Position = UDim2.new(0.05, 0, 1.03, 0)
 destroyBtn.Text = "❌ HỦY"
 destroyBtn.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
 destroyBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -241,32 +255,25 @@ Instance.new("UIStroke", circleInner).Color = Color3.fromRGB(255, 0, 0)
 
 -- ============ AIMBOT CORE ============
 
--- Kiểm tra target còn hợp lệ không (FIX LỖI DI CHUYỂN)
 local function isTargetValid(target)
     if not target then return false end
     if not target.head then return false end
     if not target.head.Parent then return false end
     if not target.player then return false end
-    
     local char = target.player.Character
     if not char then return false end
     if char ~= target.head.Parent then return false end
-    
     local hum = char:FindFirstChild("Humanoid")
     if not hum or hum.Health <= 0 then return false end
-    
     return true
 end
 
--- Wall check
 local function isBehindWall(fromPos, toPos, ignoreList)
     local direction = toPos - fromPos
     local rayParams = RaycastParams.new()
     rayParams.FilterType = Enum.RaycastFilterType.Blacklist
     rayParams.FilterDescendantsInstances = ignoreList
-    
     local rayResult = Workspace:Raycast(fromPos, direction.Unit * direction.Magnitude, rayParams)
-    
     if rayResult then
         local hitPart = rayResult.Instance
         if not hitPart:IsDescendantOf(ignoreList[1]) and not hitPart:IsDescendantOf(ignoreList[2]) then
@@ -276,97 +283,81 @@ local function isBehindWall(fromPos, toPos, ignoreList)
     return false
 end
 
--- Tìm mục tiêu
 local function findBestTarget()
     if isDead then return nil end
-    
     local char = Player.Character
     if not char then return nil end
-    
     local myHead = char:FindFirstChild("Head")
     local myRoot = char:FindFirstChild("HumanoidRootPart")
     if not myHead or not myRoot then return nil end
-    
     local camera = Workspace.CurrentCamera
     if not camera then return nil end
-    
     local mousePos = UserInputService:GetMouseLocation()
     local bestTarget = nil
     local bestDist = fovRadius
     
     for _, p in pairs(Players:GetPlayers()) do
         if p == Player then continue end
-        
         local targetChar = p.Character
         if not targetChar then continue end
-        
         local hum = targetChar:FindFirstChild("Humanoid")
         if not hum or hum.Health <= 0 then continue end
-        
         if teamCheck then
             if Player.Team and p.Team then
-                if Player.Team == p.Team then
-                    continue
-                end
+                if Player.Team == p.Team then continue end
             end
         end
-        
         local targetHead = targetChar:FindFirstChild("Head")
         local targetRoot = targetChar:FindFirstChild("HumanoidRootPart")
         if not targetHead or not targetRoot then continue end
-        
         local distance = (myRoot.Position - targetRoot.Position).Magnitude
-        if distance > maxDistance then
-            continue
-        end
-        
-        if wallCheck and isBehindWall(myHead.Position, targetHead.Position, {char, targetChar}) then
-            continue
-        end
-        
+        if distance > maxDistance then continue end
+        if wallCheck and isBehindWall(myHead.Position, targetHead.Position, {char, targetChar}) then continue end
         local screenPos, onScreen = camera:WorldToViewportPoint(targetHead.Position)
         if not onScreen then continue end
-        
         local dist = (Vector2.new(screenPos.X, screenPos.Y) - Vector2.new(mousePos.X, mousePos.Y)).Magnitude
-        
         if dist < bestDist then
             bestDist = dist
             bestTarget = {head = targetHead, player = p, distance = math.floor(distance)}
         end
     end
-    
     return bestTarget
 end
 
 -- ============ MAIN LOOP ============
-
 local lastTarget = nil
+local isShooting = false
 
 RunService.RenderStepped:Connect(function()
     if not aimbotEnabled then
         fovCircle.Visible = false
         lastTarget = nil
+        if isShooting then
+            mouse1release()
+            isShooting = false
+        end
         return
     end
     
     if isDead then
         fovCircle.Visible = false
-        targetInfo.Text = "💀 ĐÃ CHẾT - CHỜ RESPAWN"
-        targetInfo.TextColor3 = Color3.fromRGB(255, 0, 0)
-        distanceInfo.Text = "📏 KHOẢNG CÁCH: --"
-        statusLabel.Text = "💀 ĐÃ CHẾT"
-        statusLabel.TextColor3 = Color3.fromRGB(255, 0, 0)
         lastTarget = nil
+        if isShooting then
+            mouse1release()
+            isShooting = false
+        end
         return
     end
     
     fovCircle.Visible = showFov
-    statusLabel.Text = "🟢 ĐANG GHIM ĐẦU"
-    statusLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
     
     pcall(function()
         if lastTarget and not isTargetValid(lastTarget) then
             lastTarget = nil
+            if isShooting then
+                mouse1release()
+                isShooting = false
+            end
         end
         
         local target = findBestTarget()
@@ -384,11 +375,23 @@ RunService.RenderStepped:Connect(function()
             if camera and target.head then
                 camera.CFrame = CFrame.lookAt(camera.CFrame.Position, target.head.Position)
             end
+            
+            -- AUTO BẮN KHI PHÁT HIỆN ĐỊCH (KHÔNG VẬT CẢN)
+            if autoShoot and not isTeam then
+                if not isShooting then
+                    mouse1press()
+                    isShooting = true
+                end
+            end
         else
             targetInfo.Text = "🎯 KHÔNG MỤC TIÊU"
             targetInfo.TextColor3 = Color3.fromRGB(200, 200, 200)
             distanceInfo.Text = "📏 KHOẢNG CÁCH: --"
             lastTarget = nil
+            if isShooting then
+                mouse1release()
+                isShooting = false
+            end
         end
     end)
 end)
@@ -406,34 +409,44 @@ UserInputService.InputBegan:Connect(function(input, gameProcessed)
             end
             toggleBtn.Text = "🎯 ĐANG GHIM (H TẮT)"
             toggleBtn.BackgroundColor3 = Color3.fromRGB(0, 200, 0)
-            statusLabel.Text = "🟢 ĐANG GHIM ĐẦU"
-            statusLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
         else
             toggleBtn.Text = "🎯 BẬT AIMBOT (H)"
             toggleBtn.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
-            statusLabel.Text = "🔴 TẮT (H)"
-            statusLabel.TextColor3 = Color3.fromRGB(255, 80, 80)
             lastTarget = nil
+            if isShooting then
+                mouse1release()
+                isShooting = false
+            end
         end
     end
 end)
 
 -- ============ CHẾT/RESPAWN ============
-
 Player.CharacterAdded:Connect(function(char)
     isDead = false
     lastTarget = nil
-    
+    if isShooting then
+        mouse1release()
+        isShooting = false
+    end
     local hum = char:WaitForChild("Humanoid")
     if hum then
         hum.Died:Connect(function()
             isDead = true
             lastTarget = nil
+            if isShooting then
+                mouse1release()
+                isShooting = false
+            end
         end)
         hum.HealthChanged:Connect(function(health)
             if health <= 0 then
                 isDead = true
                 lastTarget = nil
+                if isShooting then
+                    mouse1release()
+                    isShooting = false
+                end
             else
                 isDead = false
             end
@@ -448,40 +461,42 @@ if Player.Character then
         hum.Died:Connect(function()
             isDead = true
             lastTarget = nil
+            if isShooting then mouse1release(); isShooting = false end
         end)
     end
 end
 
 -- ============ GUI EVENTS ============
-
 toggleBtn.MouseButton1Click:Connect(function()
     if not aimbotEnabled and isDead then return end
-    
     aimbotEnabled = not aimbotEnabled
-    
     if aimbotEnabled then
         toggleBtn.Text = "🎯 ĐANG GHIM (H TẮT)"
         toggleBtn.BackgroundColor3 = Color3.fromRGB(0, 200, 0)
-        statusLabel.Text = "🟢 ĐANG GHIM ĐẦU"
-        statusLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
     else
         toggleBtn.Text = "🎯 BẬT AIMBOT (H)"
         toggleBtn.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
-        statusLabel.Text = "🔴 TẮT (H)"
-        statusLabel.TextColor3 = Color3.fromRGB(255, 80, 80)
         lastTarget = nil
+        if isShooting then mouse1release(); isShooting = false end
+    end
+end)
+
+autoShootBtn.MouseButton1Click:Connect(function()
+    autoShoot = not autoShoot
+    if autoShoot then
+        autoShootBtn.Text = "🔫 AUTO BẮN: ON"
+        autoShootBtn.BackgroundColor3 = Color3.fromRGB(0, 180, 0)
+    else
+        autoShootBtn.Text = "🔫 AUTO BẮN: OFF"
+        autoShootBtn.BackgroundColor3 = Color3.fromRGB(100, 100, 100)
+        if isShooting then mouse1release(); isShooting = false end
     end
 end)
 
 teamBtn.MouseButton1Click:Connect(function()
     teamCheck = not teamCheck
-    if teamCheck then
-        teamBtn.Text = "👥 TEAM: ON"
-        teamBtn.BackgroundColor3 = Color3.fromRGB(0, 180, 0)
-    else
-        teamBtn.Text = "👥 TEAM: OFF"
-        teamBtn.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
-    end
+    teamBtn.Text = teamCheck and "👥 TEAM: ON" or "👥 TEAM: OFF"
+    teamBtn.BackgroundColor3 = teamCheck and Color3.fromRGB(0, 180, 0) or Color3.fromRGB(200, 0, 0)
 end)
 
 wallBtn.MouseButton1Click:Connect(function()
@@ -510,9 +525,7 @@ end)
 
 distInput.FocusLost:Connect(function()
     local n = tonumber(distInput.Text)
-    if n then
-        maxDistance = math.clamp(n, 10, 10000)
-    end
+    if n then maxDistance = math.clamp(n, 10, 10000) end
     distInput.Text = tostring(maxDistance)
     distLabel.Text = "📏 MAX DIST: " .. maxDistance
 end)
@@ -520,10 +533,11 @@ end)
 destroyBtn.MouseButton1Click:Connect(function()
     aimbotEnabled = false
     lastTarget = nil
+    if isShooting then mouse1release(); isShooting = false end
     gui:Destroy()
 end)
 
-print("✅ AIMBOT RIVALS ĐÃ SẴN SÀNG!")
+print("✅ AIMBOT RIVALS + AUTO BẮN ĐÃ SẴN SÀNG!")
+print("🔫 Tự động bắn khi phát hiện địch (không vật cản)")
 print("👥 Team Check: ON | 🧱 Wall Check: ON")
-print("⌨️ Phím H để bật/tắt")
-print("🖱️ Chuột trái/phải GIỮ để kéo GUI")
+print("⌨️ Phím H để bật/tắt | 🖱️ Chuột phải kéo GUI")
